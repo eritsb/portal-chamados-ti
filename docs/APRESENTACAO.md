@@ -27,7 +27,7 @@ Duração sugerida: 10 a 15 minutos + perguntas.
 
 ### Passo a passo
 
-1. **Login como administrador** (`ericha@senac.pe.gov.br`) usando uma conta de demonstração.
+1. **Login como administrador** (`ericha@senac.pe.gov.br`) usando a conta administrativa.
 2. Mostrar o **dashboard**: totais, categorias, prioridades, taxa de resolução e SLA.
 3. Abrir **Chamados** e aplicar filtros (ex.: status “Aberto” + prioridade “Crítica”).
 4. Abrir um chamado e mostrar:

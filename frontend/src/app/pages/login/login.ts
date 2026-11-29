@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Usuario } from '../../core/models';
-import { PERFIL_ROTULO, iniciais } from '../../shared/constants';
 
 @Component({
   imports: [FormsModule, MatIconModule],
@@ -25,9 +24,6 @@ export class Login implements OnInit {
   readonly modoCadastro = signal(false);
   readonly carregando = signal(false);
   readonly erro = signal('');
-  readonly usuariosDemo = signal<Usuario[]>([]);
-  readonly perfilRotulo = PERFIL_ROTULO;
-  readonly iniciais = iniciais;
   readonly anoAtual = new Date().getFullYear();
 
   ngOnInit(): void {
@@ -36,10 +32,6 @@ export class Login implements OnInit {
       this.router.navigate([this.destino(usuario)]);
       return;
     }
-    this.api.listarUsuarios().subscribe({
-      next: (usuarios) => this.usuariosDemo.set(usuarios),
-      error: () => undefined,
-    });
   }
 
   enviar(): void {
@@ -106,12 +98,6 @@ export class Login implements OnInit {
         this.erro.set('E-mail não encontrado ou usuário inativo. Verifique os dados e tente novamente.');
       },
     });
-  }
-
-  usarConta(usuario: Usuario): void {
-    this.email = usuario.email;
-    this.senha = 'demo';
-    this.entrar();
   }
 
   private mensagemDeErro(erro: unknown, padrao: string): string {

@@ -56,7 +56,7 @@ estão documentados na seção 16.
 
 ### 3.1 Visão geral
 
-- Login simplificado por e-mail institucional, com atalhos para contas de demonstração.
+- Login simplificado por e-mail institucional.
 - Cadastro de novas contas de solicitante, persistidas no banco H2 em arquivo.
 - Sessão do usuário mantida em `sessionStorage` e encerrada pelo botão de logout.
 - Navegação adaptada ao perfil do usuário (solicitante, técnico ou administrador).
@@ -351,7 +351,7 @@ npm install
 npm start
 ```
 
-Depois, abra `http://localhost:4200` e entre com uma das contas de demonstração.
+Depois, abra `http://localhost:4200` e entre com uma conta cadastrada ou crie uma nova conta.
 
 ### 7.7 Execução como serviço systemd
 
@@ -384,7 +384,8 @@ fica em `backend/data/chamadosdb.mv.db` e preserva contas e chamados entre reini
 ## 8. Contas de demonstração
 
 A autenticação é simulada por e-mail. O campo de senha existe na tela para representar o fluxo,
-mas **não é validado**. Também é possível clicar em uma das contas listadas na tela de login.
+mas **não é validado**. Informe o e-mail de uma das contas abaixo; a tela de login não lista mais
+essas contas automaticamente.
 
 | Nome | E-mail | Perfil | Destino após o login |
 | --- | --- | --- | --- |
@@ -869,7 +870,7 @@ O frontend usa **signals** para estado local, **computed** para valores derivado
 
 | Página | Responsabilidade |
 | --- | --- |
-| `Login` | Carrega as contas de demonstração, autentica por e-mail e redireciona conforme o perfil. |
+| `Login` | Autentica por e-mail, permite criar conta e redireciona conforme o perfil. |
 | `Dashboard` | Carrega os indicadores, mostra estatísticas, distribuições, taxa de resolução e chamados recentes. |
 | `Chamados` | Lista a fila de gestão, aplica filtros, permite excluir para administradores e navega para detalhe/edição. |
 | `MeusChamados` | Lista somente os chamados do solicitante logado. |
@@ -1072,7 +1073,7 @@ Com a aplicação em execução, foram validados:
 | Problema | Causa provável | Solução |
 | --- | --- | --- |
 | `./mvnw: Permission denied` | Wrapper sem permissão de execução. | Use `bash mvnw ...` ou execute `chmod +x mvnw` no Linux/macOS. |
-| Login sem contas de demonstração | Backend não está em execução. | Inicie o backend em `http://localhost:8080`. |
+| Login sem contas cadastradas | Backend não está em execução ou banco vazio. | Inicie o backend em `http://localhost:8080`. |
 | Erro de CORS no navegador | Origem diferente das permitidas. | Acesse por `http://localhost:4200` ou `http://localhost:4201`, não pelo IP da máquina. |
 | `404` ao chamar `/api/...` | A API não usa prefixo `/api`. | Use `/chamados`, `/usuarios`, `/auth/login` ou `/auth/registrar`. |
 | Swagger UI retorna `404` | Backend desatualizado ou sem springdoc no classpath. | Use o backend atual e confirme a dependência `springdoc-openapi-starter-webmvc-ui`. |

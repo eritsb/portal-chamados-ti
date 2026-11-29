@@ -125,26 +125,6 @@
         }
       </button>
 
-      @if (!modoCadastro()) {
-        <div class="demo">
-          <span class="demo-title">Contas de demonstração</span>
-          <div class="demo-list">
-            @for (usuario of usuariosDemo(); track usuario.id) {
-              <button type="button" class="demo-user" (click)="usarConta(usuario)">
-                <span class="demo-avatar">{{ iniciais(usuario.nome) }}</span>
-                <span class="demo-info">
-                  <strong>{{ usuario.nome }}</strong>
-                  <small>{{ perfilRotulo[usuario.perfil] }}</small>
-                </span>
-                <mat-icon>chevron_right</mat-icon>
-              </button>
-            } @empty {
-              <p class="demo-empty">Inicie o backend para carregar as contas de demonstração.</p>
-            }
-          </div>
-        </div>
-      }
-
       <p class="auth-switch">
         @if (modoCadastro()) {
           Já tem uma conta?
