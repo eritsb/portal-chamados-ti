@@ -8,7 +8,7 @@ implementa e o que foi entregue nesta etapa.
 
 O backend é uma API REST em Spring Boot que atende o frontend Angular do portal. Ele recebe
 requisições HTTP/JSON, aplica as regras de negócio, persiste os dados em um banco H2 em
-memória e devolve DTOs de resposta.
+arquivo e devolve DTOs de resposta.
 
 ```
 Frontend Angular
@@ -24,7 +24,7 @@ ChamadoService / UsuarioService
 ChamadoRepository / UsuarioRepository / ComentarioRepository (Spring Data JPA)
       |
       v
-H2 (jdbc:h2:mem:chamadosdb)
+H2 (jdbc:h2:file:./data/chamadosdb)
 ```
 
 ### Camadas
@@ -48,7 +48,7 @@ backend/
   mvnw / mvnw.cmd
   src/main/java/br/com/chamados/
     ChamadosApplication.java
-    config/ (CorsConfig, DataInitializer)
+    config/ (CorsConfig, DataInitializer, OpenApiConfig)
     controller/ (AuthController, ChamadoController, UsuarioController)
     dto/
     exception/ (GlobalExceptionHandler, RecursoNaoEncontradoException, RegraDeNegocioException)
@@ -65,12 +65,13 @@ backend/
 
 | Item | Versão / configuração |
 | --- | --- |
-| Java | 17 (compilação com `release 17`); a máquina de desenvolvimento usa JDK 17 |
+| Java | 17 (compilação com `release 17`); a máquina de desenvolvimento usa JDK 21 |
 | Spring Boot | 4.1.1 |
 | Spring Web MVC | via `spring-boot-starter-webmvc` |
 | Spring Data JPA / Hibernate | Hibernate ORM 7.4.5.Final |
 | Bean Validation | via `spring-boot-starter-validation` |
-| Banco | H2 2.4.240, em memória |
+| Swagger / OpenAPI | springdoc-openapi 3.2.0 |
+| Banco | H2 2.4.240, em arquivo (`backend/data/chamadosdb.mv.db`) |
 | Build | Maven 3.9.16 via Maven Wrapper 3.3.4 |
 | Testes | Spring Boot Test + JUnit 5 + AssertJ |
 | Frontend integrado | Angular 22 consumindo `http://localhost:8080` |
@@ -78,10 +79,12 @@ backend/
 Configuração principal em `src/main/resources/application.properties`:
 
 - porta `8080`;
-- `jdbc:h2:mem:chamadosdb;DB_CLOSE_DELAY=-1`;
+- `jdbc:h2:file:./data/chamadosdb;DB_CLOSE_DELAY=-1`;
 - console H2 em `/h2-console`;
 - `ddl-auto=update`;
-- `open-in-view=false`.
+- `open-in-view=false`;
+- Swagger UI em `/swagger-ui.html`;
+- OpenAPI JSON em `/v3/api-docs`.
 
 ## 3. Modelo de dados
 
@@ -203,8 +206,12 @@ Formato de erro:
 
 Base URL local: `http://localhost:8080`
 
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
 | Método | Endpoint | Parâmetros / corpo | Descrição |
 | --- | --- | --- | --- |
+| `POST` | `/auth/registrar` | `{ "nome": "...", "email": "...", "setor": "..." }` | Cria uma conta de solicitante persistida no banco. |
 | `POST` | `/auth/login` | `{ "email": "..." }` | Autentica por e-mail e retorna o usuário ativo. |
 | `GET` | `/usuarios` | - | Lista usuários ativos ordenados por nome. |
 | `GET` | `/chamados` | `status`, `prioridade`, `categoria`, `tecnicoId`, `busca` (todos opcionais) | Lista chamados com filtros combináveis. |
@@ -218,6 +225,18 @@ Base URL local: `http://localhost:8080`
 | `GET` | `/chamados/dashboard` | - | Retorna indicadores agregados. |
 
 ### Exemplos
+
+Cadastro de solicitante:
+
+```bash
+curl -X POST http://localhost:8080/auth/registrar \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nome": "Maria Oliveira",
+    "email": "maria.oliveira@senac.pe.gov.br",
+    "setor": "Biblioteca"
+  }'
+```
 
 Listagem com filtro por técnico e status:
 
@@ -299,8 +318,9 @@ O arquivo `src/test/java/br/com/chamados/ChamadoServiceTests.java` cobre:
 - filtro por técnico;
 - combinação do filtro por técnico com status.
 
-Os testes usam `@SpringBootTest` com o H2 em memória e `@Transactional`, garantindo que os
-dados criados em cada teste sejam revertidos.
+Os testes usam `@SpringBootTest` com o H2 em memória de teste e `@Transactional`, garantindo que
+os dados criados em cada teste sejam revertidos. `UsuarioServiceTests` cobre o cadastro de
+solicitante e a rejeição de e-mail duplicado.
 
 ## 7. Como executar
 
@@ -318,8 +338,10 @@ mvnw.cmd spring-boot:run
 ```
 
 - API: `http://localhost:8080`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
 - H2 Console: `http://localhost:8080/h2-console`
-  - JDBC URL: `jdbc:h2:mem:chamadosdb`
+  - JDBC URL: `jdbc:h2:file:./data/chamadosdb`
   - Usuário: `sa`
   - Senha: vazia
 
@@ -343,14 +365,16 @@ Com a aplicação em execução, foram validados:
 - `GET /chamados` -> 10 chamados iniciais;
 - `GET /chamados/dashboard` -> total 10, abertos 3, resolvidos 2;
 - `POST /auth/login` com `kennedy@senac.pe.gov.br` -> usuário id 2, perfil `TECNICO`;
+- `POST /auth/registrar` -> conta `SOLICITANTE` criada com `201` e persistida após reiniciar o backend;
 - `POST /chamados` -> protocolo `TI-2026-0011`, status `ABERTO` e SLA coerente;
 - `POST /chamados/{id}/comentarios` -> comentário criado;
 - `PATCH /chamados/{id}/status` para `RESOLVIDO` -> `dataFechamento` preenchida;
 - `PATCH /chamados/{id}/reabrir` -> status `EM_ANDAMENTO` e `dataFechamento` vazia;
 - `GET /chamados?tecnicoId=2` -> somente chamados do técnico 2;
-- `DELETE /chamados/{id}` -> `204` e posterior `GET` retornando `404`.
+- `DELETE /chamados/{id}` -> `204` e posterior `GET` retornando `404`;
+- `GET /v3/api-docs` e `GET /swagger-ui/index.html` -> `200`.
 
-Resultado dos testes automatizados: `Tests run: 9, Failures: 0, Errors: 0, Skipped: 0`.
+Resultado dos testes automatizados: `Tests run: 11, Failures: 0, Errors: 0, Skipped: 0`.
 
 ## 9. Decisões técnicas e limitações
 
@@ -363,7 +387,7 @@ Resultado dos testes automatizados: `Tests run: 9, Failures: 0, Errors: 0, Skipp
 - O protocolo é gerado em uma segunda gravação porque depende do ID autogerado.
 - `DataInitializer` popula 6 usuários e 10 chamados quando o banco está vazio, garantindo uma
   demonstração consistente.
-- O H2 em memória simplifica a execução e a avaliação acadêmica.
+- O H2 em arquivo preserva contas e chamados entre reinicializações sem exigir instalação de banco.
 
 ### Limitações conhecidas
 
@@ -371,8 +395,8 @@ Resultado dos testes automatizados: `Tests run: 9, Failures: 0, Errors: 0, Skipp
   Security com JWT.
 - O backend não aplica autorização por perfil; essa restrição é feita na interface.
 - Não há paginação nos endpoints de listagem.
-- O banco é recriado a cada inicialização; para persistência seria necessário PostgreSQL (ou
-  outro banco) com migrações Flyway/Liquibase.
+- O H2 é local e não usa migrações versionadas; para produção, a evolução natural é PostgreSQL
+  com Flyway/Liquibase.
 - Não há anexos, notificações, auditoria nem relatórios exportáveis nesta etapa.
 - Não há testes de controller com `MockMvc` nesta entrega; os testes atuais cobrem o service e
   o contexto da aplicação.

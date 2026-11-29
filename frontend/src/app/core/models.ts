@@ -27,6 +27,12 @@ export interface Usuario {
   ativo: boolean;
 }
 
+export interface CadastroRequest {
+  nome: string;
+  email: string;
+  setor: string;
+}
+
 export interface Comentario {
   id: number;
   autor: string;

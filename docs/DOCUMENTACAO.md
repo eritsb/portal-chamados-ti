@@ -66,7 +66,7 @@ atribui responsáveis, registra soluções e acompanha indicadores de prazo (SLA
 - Tratamento centralizado de erros.
 - Interface responsiva e acessível em desktop e dispositivos móveis.
 - Código organizado em camadas (controller, service, repository, dto, model).
-- Persistência em H2 para demonstração sem instalação de servidor de banco.
+- Persistência em H2 em arquivo para demonstração sem instalação de servidor de banco.
 
 ## 4. Arquitetura
 
@@ -82,7 +82,7 @@ atribui responsáveis, registra soluções e acompanha indicadores de prazo (SLA
                                                                   ▼
                                                          ┌──────────────────┐
                                                          │ H2 Database      │
-                                                         │ (em memória)     │
+                                                         │ (arquivo local)  │
                                                          └──────────────────┘
 ```
 
@@ -177,7 +177,18 @@ próprios chamados.
 
 Base URL: `http://localhost:8080`
 
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
 ### 6.1 Autenticação
+
+`POST /auth/registrar` — cria uma conta de solicitante:
+
+```json
+{ "nome": "Maria Oliveira", "email": "maria.oliveira@senac.pe.gov.br", "setor": "Biblioteca" }
+```
+
+Resposta `201 Created` com o usuário criado, perfil `SOLICITANTE`.
 
 `POST /auth/login`
 
@@ -303,7 +314,7 @@ Recursos inexistentes retornam `404 Not Found` com a mensagem do recurso.
 
 ## 7. Integração frontend ↔ backend
 
-1. O usuário informa o e-mail na tela de login.
+1. O usuário pode criar uma conta em `POST /auth/registrar` ou informar o e-mail na tela de login.
 2. O frontend chama `POST /auth/login` e armazena o usuário na sessão do navegador.
 3. O `authGuard` impede o acesso às rotas internas sem sessão.
 4. As páginas chamam os endpoints por meio do `ApiService`.
@@ -326,8 +337,10 @@ mvnw.cmd spring-boot:run    # Windows
 ```
 
 - API: `http://localhost:8080`
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
 - H2 Console: `http://localhost:8080/h2-console`
-  - URL: `jdbc:h2:mem:chamadosdb`
+  - URL: `jdbc:h2:file:./data/chamadosdb`
   - Usuário: `sa`
   - Senha: vazia
 
@@ -353,7 +366,7 @@ npm start
 
 ## 9. Validação realizada
 
-- Compilação do backend com `./mvnw clean test` (2 testes de contexto e dados iniciais).
+- Compilação do backend com `./mvnw clean test` (11 testes: contexto, chamados e cadastro).
 - Compilação do frontend com `npm run build`.
 - Testes manuais dos endpoints com `curl`:
   - login por e-mail;
@@ -362,7 +375,8 @@ npm start
   - inclusão de comentário;
   - atualização de status e solução;
   - exclusão com resposta `204`.
-- Seed com 6 usuários, 10 chamados, comentários e diferentes status/prioridades.
+- Seed com 6 usuários, 10 chamados, comentários e diferentes status/prioridades;
+- Cadastro de novas contas de solicitante com persistência no H2 em arquivo.
 
 ## 10. Decisões técnicas e limitações
 
@@ -371,7 +385,7 @@ npm start
 - Uso de DTOs para desacoplar o contrato da API das entidades JPA.
 - Regras de SLA e protocolo na camada de serviço, mantendo controllers enxutos.
 - `DataInitializer` para garantir uma demonstração consistente em qualquer máquina.
-- H2 em memória para simplificar a correção e a apresentação.
+- H2 em arquivo para preservar contas e chamados entre reinicializações.
 - Angular standalone com signals e control flow moderno.
 
 ### Limitações e evoluções
@@ -380,5 +394,5 @@ npm start
   Spring Security com JWT.
 - A autorização de perfis é aplicada na interface; o backend não bloqueia operações por perfil.
 - Não há paginação; a lista retorna todos os chamados compatíveis com os filtros.
-- O banco é recriado a cada execução; para persistência, migrar para PostgreSQL com Flyway.
+- O H2 é local e não usa migrações versionadas; para produção, migrar para PostgreSQL com Flyway.
 - Possíveis evoluções: anexos, notificações, relatórios exportáveis e auditoria.

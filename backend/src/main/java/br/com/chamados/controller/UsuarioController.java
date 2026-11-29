@@ -8,7 +8,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.chamados.dto.UsuarioResponse;
 import br.com.chamados.service.UsuarioService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Usuários", description = "Consulta dos usuários disponíveis para login e atribuição de chamados.")
 @RestController
 @RequestMapping("/usuarios")
 public class UsuarioController {
@@ -19,6 +22,7 @@ public class UsuarioController {
 		this.usuarioService = usuarioService;
 	}
 
+	@Operation(summary = "Listar usuários ativos", description = "Retorna os usuários ativos ordenados por nome.")
 	@GetMapping
 	public List<UsuarioResponse> listar() {
 		return usuarioService.listar();

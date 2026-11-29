@@ -11,7 +11,7 @@ Duração sugerida: 10 a 15 minutos + perguntas.
 5. **Tecnologias** — Java 17+, Spring Boot 4, H2, Angular 22, TypeScript e Angular Material.
 6. **Arquitetura** — diagrama frontend → API → banco.
 7. **Modelo de dados** — Usuario, Chamado e Comentario.
-8. **Integração** — endpoints REST e fluxo de uma requisição.
+8. **Integração** — endpoints REST, Swagger/OpenAPI e fluxo de uma requisição.
 9. **Demonstração** — roteiro ao vivo (abaixo).
 10. **Desafios e soluções** — ex.: CORS, Jackson 3 no Spring Boot 4, tratamento de datas.
 11. **Conclusão e evoluções** — autenticação real, PostgreSQL, anexos, relatórios.
@@ -20,9 +20,10 @@ Duração sugerida: 10 a 15 minutos + perguntas.
 
 ### Preparação
 
-1. Subir o backend: `cd backend && ./mvnw spring-boot:run`.
+1. Subir o backend: `cd backend && bash mvnw spring-boot:run`.
 2. Subir o frontend: `cd frontend && npm start`.
-3. Abrir `http://localhost:4200` e deixar as abas do dashboard e do H2 Console prontas.
+3. Abrir `http://localhost:4200`, `http://localhost:8080/swagger-ui.html` e deixar as abas do
+   dashboard e do H2 Console prontas.
 
 ### Passo a passo
 
@@ -47,6 +48,8 @@ Duração sugerida: 10 a 15 minutos + perguntas.
 10. (Opcional) Abrir o **H2 Console** e consultar as tabelas `CHAMADOS`, `USUARIOS` e
     `COMENTARIOS`.
 11. (Opcional) Mostrar o console do navegador com as chamadas HTTP para a API.
+12. (Opcional) Abrir o **Swagger UI** e demonstrar os grupos Autenticação, Usuários e Chamados,
+    incluindo o filtro `tecnicoId` e a reabertura de chamados.
 
 ## 3. Pontos técnicos para explicar
 
@@ -58,6 +61,7 @@ Duração sugerida: 10 a 15 minutos + perguntas.
 - **CORS:** configuração explícita para a origem do Angular.
 - **Angular standalone:** rotas, guard de autenticação, signals e `@if`/`@for`.
 - **Serviço HTTP único:** centraliza a URL da API e os endpoints.
+- **Swagger/OpenAPI:** springdoc documenta os endpoints e permite testá-los pelo navegador.
 - **Responsividade:** sidebar recolhível e grids adaptáveis.
 
 ## 4. Divisão sugerida da fala

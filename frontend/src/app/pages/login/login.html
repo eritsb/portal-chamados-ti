@@ -36,35 +36,80 @@
   </section>
 
   <section class="form-area">
-    <form class="login-card" (ngSubmit)="entrar()">
+    <form class="login-card" (ngSubmit)="enviar()">
       <div class="login-header">
-        <span class="eyebrow">ACESSO AO PORTAL</span>
-        <h2>Bem-vindo de volta</h2>
-        <p>Entre com seu e-mail institucional para continuar.</p>
+        <span class="eyebrow">{{ modoCadastro() ? 'CRIAR CONTA' : 'ACESSO AO PORTAL' }}</span>
+        <h2>{{ modoCadastro() ? 'Crie sua conta' : 'Bem-vindo de volta' }}</h2>
+        <p>
+          {{
+            modoCadastro()
+              ? 'Cadastre-se como solicitante para abrir e acompanhar chamados.'
+              : 'Entre com seu e-mail institucional para continuar.'
+          }}
+        </p>
       </div>
 
-      <label class="field">
-        <span>E-mail institucional</span>
-        <input
-          type="email"
-          name="email"
-          [(ngModel)]="email"
-          placeholder="seu.nome@instituicao.gov.br"
-          autocomplete="username"
-        />
-      </label>
+      @if (modoCadastro()) {
+        <label class="field">
+          <span>Nome completo</span>
+          <input
+            type="text"
+            name="nome"
+            [(ngModel)]="nome"
+            placeholder="Seu nome completo"
+            autocomplete="name"
+          />
+        </label>
 
-      <label class="field">
-        <span>Senha</span>
-        <input
-          type="password"
-          name="senha"
-          [(ngModel)]="senha"
-          placeholder="••••••••"
-          autocomplete="current-password"
-        />
-        <small>Ambiente acadêmico: a autenticação é simulada por e-mail.</small>
-      </label>
+        <label class="field">
+          <span>E-mail institucional</span>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="seu.nome@instituicao.gov.br"
+            autocomplete="email"
+          />
+        </label>
+
+        <label class="field">
+          <span>Setor</span>
+          <input
+            type="text"
+            name="setor"
+            [(ngModel)]="setor"
+            placeholder="Ex.: Biblioteca"
+            autocomplete="organization"
+          />
+        </label>
+
+        <p class="form-note">
+          A conta será criada como <strong>solicitante</strong> e ficará salva no banco de dados.
+        </p>
+      } @else {
+        <label class="field">
+          <span>E-mail institucional</span>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="seu.nome@instituicao.gov.br"
+            autocomplete="username"
+          />
+        </label>
+
+        <label class="field">
+          <span>Senha</span>
+          <input
+            type="password"
+            name="senha"
+            [(ngModel)]="senha"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
+          <small>Ambiente acadêmico: a autenticação é simulada por e-mail.</small>
+        </label>
+      }
 
       @if (erro()) {
         <p class="status-msg error">{{ erro() }}</p>
@@ -73,30 +118,42 @@
       <button class="btn btn-primary btn-enter" type="submit" [disabled]="carregando()">
         @if (carregando()) {
           <span class="spinner"></span>
-          Entrando...
+          {{ modoCadastro() ? 'Criando conta...' : 'Entrando...' }}
         } @else {
-          Entrar no portal
-          <mat-icon>arrow_forward</mat-icon>
+          {{ modoCadastro() ? 'Criar conta' : 'Entrar no portal' }}
+          <mat-icon>{{ modoCadastro() ? 'person_add' : 'arrow_forward' }}</mat-icon>
         }
       </button>
 
-      <div class="demo">
-        <span class="demo-title">Contas de demonstração</span>
-        <div class="demo-list">
-          @for (usuario of usuariosDemo(); track usuario.id) {
-            <button type="button" class="demo-user" (click)="usarConta(usuario)">
-              <span class="demo-avatar">{{ iniciais(usuario.nome) }}</span>
-              <span class="demo-info">
-                <strong>{{ usuario.nome }}</strong>
-                <small>{{ perfilRotulo[usuario.perfil] }}</small>
-              </span>
-              <mat-icon>chevron_right</mat-icon>
-            </button>
-          } @empty {
-            <p class="demo-empty">Inicie o backend para carregar as contas de demonstração.</p>
-          }
+      @if (!modoCadastro()) {
+        <div class="demo">
+          <span class="demo-title">Contas de demonstração</span>
+          <div class="demo-list">
+            @for (usuario of usuariosDemo(); track usuario.id) {
+              <button type="button" class="demo-user" (click)="usarConta(usuario)">
+                <span class="demo-avatar">{{ iniciais(usuario.nome) }}</span>
+                <span class="demo-info">
+                  <strong>{{ usuario.nome }}</strong>
+                  <small>{{ perfilRotulo[usuario.perfil] }}</small>
+                </span>
+                <mat-icon>chevron_right</mat-icon>
+              </button>
+            } @empty {
+              <p class="demo-empty">Inicie o backend para carregar as contas de demonstração.</p>
+            }
+          </div>
         </div>
-      </div>
+      }
+
+      <p class="auth-switch">
+        @if (modoCadastro()) {
+          Já tem uma conta?
+          <button type="button" class="link-button" (click)="alternarModo()">Entrar</button>
+        } @else {
+          Ainda não tem conta?
+          <button type="button" class="link-button" (click)="alternarModo()">Criar conta</button>
+        }
+      </p>
     </form>
 
     <p class="login-footer">© {{ anoAtual }} · Portal de Chamados de TI · Projeto acadêmico</p>

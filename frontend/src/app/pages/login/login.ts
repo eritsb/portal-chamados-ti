@@ -20,6 +20,9 @@ export class Login implements OnInit {
 
   email = '';
   senha = '';
+  nome = '';
+  setor = '';
+  readonly modoCadastro = signal(false);
   readonly carregando = signal(false);
   readonly erro = signal('');
   readonly usuariosDemo = signal<Usuario[]>([]);
@@ -37,6 +40,51 @@ export class Login implements OnInit {
       next: (usuarios) => this.usuariosDemo.set(usuarios),
       error: () => undefined,
     });
+  }
+
+  enviar(): void {
+    if (this.modoCadastro()) {
+      this.criarConta();
+      return;
+    }
+    this.entrar();
+  }
+
+  alternarModo(): void {
+    this.modoCadastro.update((valor) => !valor);
+    this.erro.set('');
+  }
+
+  criarConta(): void {
+    this.erro.set('');
+
+    if (!this.nome.trim() || !this.email.trim() || !this.setor.trim()) {
+      this.erro.set('Preencha nome, e-mail e setor para criar a conta.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
+      this.erro.set('Informe um e-mail válido.');
+      return;
+    }
+
+    this.carregando.set(true);
+    this.api
+      .registrar({
+        nome: this.nome.trim(),
+        email: this.email.trim(),
+        setor: this.setor.trim(),
+      })
+      .subscribe({
+        next: (usuario) => {
+          this.authService.login(usuario);
+          this.router.navigate(['/meus-chamados']);
+        },
+        error: (erro) => {
+          this.carregando.set(false);
+          this.erro.set(this.mensagemDeErro(erro, 'Não foi possível criar a conta.'));
+        },
+      });
   }
 
   entrar(): void {
@@ -64,6 +112,11 @@ export class Login implements OnInit {
     this.email = usuario.email;
     this.senha = 'demo';
     this.entrar();
+  }
+
+  private mensagemDeErro(erro: unknown, padrao: string): string {
+    const corpo = (erro as { error?: { mensagem?: string } })?.error;
+    return corpo?.mensagem ?? padrao;
   }
 
   private destino(usuario: Usuario): string {

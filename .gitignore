@@ -18,5 +18,7 @@ Thumbs.db
 .env.local
 
 # Bancos locais
+backend/data/
+data/
 *.mv.db
 *.trace.db

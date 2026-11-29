@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   AtualizarStatusRequest,
+  CadastroRequest,
   Chamado,
   ChamadoRequest,
   Comentario,
@@ -17,6 +18,10 @@ export class ApiService {
   private readonly apiUrl = 'http://localhost:8080';
 
   constructor(private readonly http: HttpClient) {}
+
+  registrar(dados: CadastroRequest): Observable<Usuario> {
+    return this.http.post<Usuario>(`${this.apiUrl}/auth/registrar`, dados);
+  }
 
   login(email: string): Observable<Usuario> {
     return this.http.post<Usuario>(`${this.apiUrl}/auth/login`, { email });

@@ -2,7 +2,7 @@
 
 Sistema web full stack para abertura, acompanhamento e gestão de chamados de suporte de TI em
 uma instituição pública. O projeto integra um backend em **Java + Spring Boot** a um frontend em
-**Angular**, com persistência em **H2** e dados de demonstração pré-carregados.
+**Angular**, com persistência em **H2 em arquivo** e dados de demonstração pré-carregados.
 
 > Projeto Final — Residência Porto Digital / SENAC 3º Período — CAPGEMINI
 >
@@ -57,6 +57,7 @@ estão documentados na seção 16.
 ### 3.1 Visão geral
 
 - Login simplificado por e-mail institucional, com atalhos para contas de demonstração.
+- Cadastro de novas contas de solicitante, persistidas no banco H2 em arquivo.
 - Sessão do usuário mantida em `sessionStorage` e encerrada pelo botão de logout.
 - Navegação adaptada ao perfil do usuário (solicitante, técnico ou administrador).
 - Dashboard com totais por status, prioridade e categoria, taxa de resolução e violações de SLA.
@@ -128,7 +129,7 @@ protocolo, título e descrição, sem diferenciar maiúsculas de minúsculas.
                                                                             ▼
                                                                    ┌──────────────────┐
                                                                    │ H2 Database      │
-                                                                   │ (em memória)     │
+                                                                   │ (arquivo local)  │
                                                                    └──────────────────┘
 ```
 
@@ -166,6 +167,7 @@ protocolo, título e descrição, sem diferenciar maiúsculas de minúsculas.
 | Spring Web MVC | via `spring-boot-starter-webmvc` |
 | Spring Data JPA / Hibernate | via Spring Boot 4 |
 | Bean Validation | via `spring-boot-starter-validation` |
+| Swagger / OpenAPI | springdoc-openapi 3.2.0 (Swagger UI e OpenAPI 3) |
 | H2 Database | 2.4.240 (runtime) |
 | Maven | 3.9.16 via Maven Wrapper |
 | Testes | Spring Boot Test, JUnit 5 e AssertJ |
@@ -188,10 +190,12 @@ protocolo, título e descrição, sem diferenciar maiúsculas de minúsculas.
 O arquivo `backend/src/main/resources/application.properties` define:
 
 - porta `8080`;
-- banco H2 em memória em `jdbc:h2:mem:chamadosdb;DB_CLOSE_DELAY=-1`;
+- banco H2 em arquivo em `jdbc:h2:file:./data/chamadosdb;DB_CLOSE_DELAY=-1`;
 - console H2 em `/h2-console`;
 - `ddl-auto=update`;
-- `open-in-view=false`.
+- `open-in-view=false`;
+- Swagger UI em `/swagger-ui.html`;
+- especificação OpenAPI em `/v3/api-docs`.
 
 ---
 
@@ -204,7 +208,7 @@ portal-chamados/
 │   ├── pom.xml
 │   ├── src/main/java/br/com/chamados/
 │   │   ├── ChamadosApplication.java
-│   │   ├── config/          # CORS e carga de dados iniciais
+│   │   ├── config/          # CORS, OpenAPI e carga de dados iniciais
 │   │   ├── controller/      # AuthController, ChamadoController, UsuarioController
 │   │   ├── dto/             # Contratos de entrada e saída
 │   │   ├── exception/       # Exceções de domínio e tratamento global
@@ -217,7 +221,8 @@ portal-chamados/
 │   │   └── application.properties
 │   └── src/test/java/br/com/chamados/
 │       ├── ChamadosApplicationTests.java
-│       └── ChamadoServiceTests.java
+│       ├── ChamadoServiceTests.java
+│       └── UsuarioServiceTests.java
 ├── frontend/
 │   ├── angular.json
 │   ├── package.json
@@ -286,13 +291,16 @@ mvnw.cmd spring-boot:run
 
 A API estará disponível em `http://localhost:8080`.
 
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Especificação OpenAPI: `http://localhost:8080/v3/api-docs`
 - Console do H2: `http://localhost:8080/h2-console`
-  - JDBC URL: `jdbc:h2:mem:chamadosdb`
+  - JDBC URL: `jdbc:h2:file:./data/chamadosdb`
   - Usuário: `sa`
   - Senha: vazia
 
-Os dados são recriados a cada inicialização. O `DataInitializer` cadastra 6 usuários e
-10 chamados de exemplo quando o banco está vazio.
+O banco é salvo em `backend/data/chamadosdb.mv.db`, então contas e chamados permanecem após
+reiniciar o backend. O `DataInitializer` cadastra 6 usuários e 10 chamados de exemplo apenas
+quando o banco está vazio.
 
 ### 7.3 Executar os testes do backend
 
@@ -301,8 +309,8 @@ cd backend
 ./mvnw test
 ```
 
-A suíte é composta por 9 testes: 2 de contexto e carga inicial e 7 de regras do
-`ChamadoService`.
+A suíte é composta por 11 testes: 2 de contexto e carga inicial, 7 de regras do
+`ChamadoService` e 2 de cadastro de usuários.
 
 ### 7.4 Executar o frontend
 
@@ -344,6 +352,32 @@ npm start
 ```
 
 Depois, abra `http://localhost:4200` e entre com uma das contas de demonstração.
+
+### 7.7 Execução como serviço systemd
+
+Para manter backend e frontend ativos após fechar o terminal ou reiniciar a máquina, use os
+serviços de usuário `portal-chamados-backend.service` e `portal-chamados-frontend.service`:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now portal-chamados-backend.service
+systemctl --user enable --now portal-chamados-frontend.service
+loginctl enable-linger "$USER"
+```
+
+Comandos úteis:
+
+```bash
+systemctl --user status portal-chamados-backend.service
+systemctl --user status portal-chamados-frontend.service
+journalctl --user -u portal-chamados-backend.service -f
+journalctl --user -u portal-chamados-frontend.service -f
+systemctl --user stop portal-chamados-backend.service portal-chamados-frontend.service
+```
+
+Os serviços usam o JDK em `~/.local/jdk` e o Node em `~/.nvm/versions/node/v26.13.1/bin`;
+ajuste os caminhos nos arquivos de `~/.config/systemd/user/` se essas versões mudarem. O banco
+fica em `backend/data/chamadosdb.mv.db` e preserva contas e chamados entre reinicializações.
 
 ---
 
@@ -517,11 +551,16 @@ Tabela: `comentarios`
 - **Formato:** JSON.
 - **Autenticação:** simulada; não há token, cookie de sessão no backend ou verificação de perfil.
 - **Datas:** `LocalDateTime` em ISO 8601, sem timezone.
+- **Documentação interativa:** `http://localhost:8080/swagger-ui.html`
+- **Especificação OpenAPI:** `http://localhost:8080/v3/api-docs`
+- **Swagger:** gerado com springdoc-openapi 3.2.0; os controllers usam `@Tag`, `@Operation` e
+  `@Parameter`, e a configuração geral fica em `OpenApiConfig`.
 
 ### 11.2 Endpoints
 
 | Método | Endpoint | Parâmetros / corpo | Descrição | Sucesso |
 | --- | --- | --- | --- | --- |
+| `POST` | `/auth/registrar` | `{ "nome": "...", "email": "...", "setor": "..." }` | Cria uma conta de solicitante persistida no banco. | `201` |
 | `POST` | `/auth/login` | `{ "email": "..." }` | Autentica por e-mail e retorna o usuário ativo. | `200` |
 | `GET` | `/usuarios` | - | Lista usuários ativos ordenados por nome. | `200` |
 | `GET` | `/chamados` | `status`, `prioridade`, `categoria`, `tecnicoId`, `busca` (opcionais) | Lista chamados com filtros combináveis. | `200` |
@@ -534,7 +573,7 @@ Tabela: `comentarios`
 | `DELETE` | `/chamados/{id}` | `id` no path | Exclui o chamado e seus comentários. | `204` |
 | `GET` | `/chamados/dashboard` | - | Retorna indicadores agregados. | `200` |
 
-### 11.3 Login
+### 11.3 Login e cadastro
 
 ```http
 POST /auth/login
@@ -557,6 +596,35 @@ Resposta `200 OK`:
   "ativo": true
 }
 ```
+
+Cadastro de uma nova conta de solicitante:
+
+```http
+POST /auth/registrar
+Content-Type: application/json
+
+{
+  "nome": "Maria Oliveira",
+  "email": "maria.oliveira@senac.pe.gov.br",
+  "setor": "Biblioteca"
+}
+```
+
+Resposta `201 Created`:
+
+```json
+{
+  "id": 7,
+  "nome": "Maria Oliveira",
+  "email": "maria.oliveira@senac.pe.gov.br",
+  "setor": "Biblioteca",
+  "perfil": "SOLICITANTE",
+  "ativo": true
+}
+```
+
+A conta é gravada no H2 em arquivo, pode fazer login imediatamente e abre chamados como
+solicitante. E-mails duplicados retornam `400`.
 
 ### 11.4 Listagem de chamados
 
@@ -752,7 +820,7 @@ como reabrir um chamado que não está encerrado, retornam `400 Bad Request`.
 
 | Rota | Componente | Acesso | Observação |
 | --- | --- | --- | --- |
-| `/login` | `Login` | Público | Redireciona usuários já autenticados para o destino do perfil. |
+| `/login` | `Login` | Público | Login e criação de conta; redireciona usuários já autenticados. |
 | `/dashboard` | `Dashboard` | `authGuard` + `dashboardGuard` | Apenas `ADMINISTRADOR`; solicitante vai para `/meus-chamados` e técnico para `/chamados`. |
 | `/meus-chamados` | `MeusChamados` | `authGuard` + `solicitanteGuard` | Apenas `SOLICITANTE`. |
 | `/meus-chamados/:id` | `ChamadoDetalhe` | `authGuard` + `solicitanteGuard` | Detalhe de chamado do próprio solicitante. |
@@ -836,7 +904,7 @@ O frontend usa **signals** para estado local, **computed** para valores derivado
 
 ### 13.2 Controllers
 
-- `AuthController`: `POST /auth/login`.
+- `AuthController`: `POST /auth/login` e `POST /auth/registrar`.
 - `UsuarioController`: `GET /usuarios`.
 - `ChamadoController`: listagem, detalhe, criação, atualização, status, reabertura, comentários,
   exclusão e dashboard.
@@ -880,7 +948,7 @@ Métodos permitidos: `GET`, `POST`, `PUT`, `PATCH`, `DELETE` e `OPTIONS`.
 ### 13.7 Dados iniciais
 
 O `DataInitializer` é executado na inicialização e só popula o banco se não houver usuários.
-Ele cria:
+Contas criadas pela tela de cadastro são persistidas e não são apagadas pelo seed. Ele cria:
 
 - 6 usuários: 1 administrador, 2 técnicos e 3 solicitantes;
 - 10 chamados com diferentes categorias, prioridades e status;
@@ -901,8 +969,9 @@ Ele cria:
 - filtro por técnico;
 - combinação do filtro por técnico com status.
 
-Os testes usam `@SpringBootTest` com H2 em memória e `@Transactional`, revertendo os dados
-criados em cada teste.
+Os testes usam `@SpringBootTest` com H2 em memória definido em `src/test/resources` e
+`@Transactional`, revertendo os dados criados em cada teste. `UsuarioServiceTests` cobre o
+cadastro de solicitante e a rejeição de e-mail duplicado.
 
 ---
 
@@ -956,13 +1025,15 @@ Com a aplicação em execução, foram validados:
   reabertura e comentários).
 - **Tratamento global de exceções** com respostas JSON padronizadas.
 - **Consulta JPQL única** com parâmetros opcionais para os filtros de chamados.
-- **Banco H2 em memória** para facilitar a demonstração e a correção, sem instalação externa.
+- **Banco H2 em arquivo** para preservar contas e chamados entre reinicializações, sem instalação externa.
 - **`DataInitializer`** para garantir uma demonstração consistente em qualquer máquina.
 - **Angular standalone** com signals, computed, input/output e control flow moderno (`@if`,
   `@for`) para estado reativo e templates mais legíveis.
 - **Componentes reutilizáveis** para cabeçalho, badges, filtros, tabela, estatísticas, linha do
   tempo e atualização de status.
 - **Autenticação simulada** por e-mail, documentada como limitação acadêmica.
+- **Swagger/OpenAPI** com springdoc, mantendo a documentação da API próxima do código e
+  permitindo testar os endpoints diretamente pelo navegador.
 
 ---
 
@@ -976,7 +1047,7 @@ Com a aplicação em execução, foram validados:
   frontend, portanto a API pode ser chamada diretamente.
 - Não há paginação ou ordenação configurável nas listagens.
 - A máquina de estados não é rígida: a API aceita qualquer status válido do enum.
-- O banco H2 é recriado a cada execução; não há persistência entre reinicializações.
+- O H2 é local e não possui migrações versionadas; para produção, a evolução natural é PostgreSQL com Flyway.
 - A URL da API está fixa em `http://localhost:8080` no `ApiService`.
 - Não há anexos, notificações, auditoria, relatórios exportáveis ou upload de arquivos.
 - Não há testes automatizados de frontend, controller ou fluxo end-to-end.
@@ -1003,8 +1074,9 @@ Com a aplicação em execução, foram validados:
 | `./mvnw: Permission denied` | Wrapper sem permissão de execução. | Use `bash mvnw ...` ou execute `chmod +x mvnw` no Linux/macOS. |
 | Login sem contas de demonstração | Backend não está em execução. | Inicie o backend em `http://localhost:8080`. |
 | Erro de CORS no navegador | Origem diferente das permitidas. | Acesse por `http://localhost:4200` ou `http://localhost:4201`, não pelo IP da máquina. |
-| `404` ao chamar `/api/...` | A API não usa prefixo `/api`. | Use `/chamados`, `/usuarios` ou `/auth/login`. |
-| Dados desaparecem ao reiniciar | H2 em memória. | Isso é esperado; o seed é recriado na inicialização. |
+| `404` ao chamar `/api/...` | A API não usa prefixo `/api`. | Use `/chamados`, `/usuarios`, `/auth/login` ou `/auth/registrar`. |
+| Swagger UI retorna `404` | Backend desatualizado ou sem springdoc no classpath. | Use o backend atual e confirme a dependência `springdoc-openapi-starter-webmvc-ui`. |
+| Dados desaparecem ao reiniciar | Banco H2 em arquivo apagado ou `ddl-auto` alterado. | Confira `backend/data/`; remova o arquivo apenas para resetar o seed. |
 | Porta `8080` ocupada | Outro processo usando a porta. | Encerre o processo ou altere `server.port` no `application.properties`. |
 | Porta `4200` ocupada | Outra instância do Angular. | Use `npx ng serve --port 4201`; a origem já está liberada no CORS. |
 | Backend compila mas não inicia | Versão de Java incompatível. | Confirme Java 17 ou superior com `java -version`. |
