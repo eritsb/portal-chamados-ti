@@ -44,7 +44,7 @@
 }
 
 .ticket-meta strong {
-  color: #435667;
+  color: #4d4159;
 }
 
 .ticket-actions {
@@ -96,7 +96,7 @@
 }
 
 .description {
-  color: #445868;
+  color: #4d4159;
   font-size: 13px;
   line-height: 1.7;
   white-space: pre-line;
@@ -152,7 +152,7 @@
 }
 
 .comment-author strong {
-  color: #435667;
+  color: #4d4159;
 }
 
 .info-list {
@@ -165,7 +165,7 @@
   display: grid;
   gap: 2px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #f0f4f8;
+  border-bottom: 1px solid #f0ecf6;
 }
 
 .info-list div:last-child {
@@ -183,7 +183,7 @@
 
 .info-list dd {
   margin: 0;
-  color: #3d5264;
+  color: #4d4159;
   font-size: 12.5px;
   font-weight: 500;
 }

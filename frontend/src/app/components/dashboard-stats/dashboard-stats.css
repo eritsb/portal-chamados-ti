@@ -58,8 +58,8 @@
 }
 
 .stat-icon.violet {
-  background: #f0ecfb;
-  color: #6a4fb3;
+  background: var(--accent-soft);
+  color: #a21caf;
 }
 
 .stat div {

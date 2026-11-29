@@ -1,28 +1,28 @@
 :root {
-  --brand-900: #0a2b4a;
-  --brand-800: #0d3b63;
-  --brand-700: #0f4c81;
-  --brand-600: #1168a8;
-  --brand-100: #e3eff9;
-  --brand-50: #f0f7fd;
-  --accent: #0f9d76;
-  --accent-soft: #e6f7f1;
-  --bg: #f2f6fa;
+  --brand-900: #2e1065;
+  --brand-800: #4c1d95;
+  --brand-700: #6d28d9;
+  --brand-600: #7c3aed;
+  --brand-100: #ede9fe;
+  --brand-50: #f5f3ff;
+  --accent: #c026d3;
+  --accent-soft: #fae8ff;
+  --bg: #f7f5fb;
   --surface: #ffffff;
-  --border: #dde7f0;
-  --text: #1c2b39;
-  --muted: #6b7c8c;
+  --border: #e7e1f0;
+  --text: #241b33;
+  --muted: #6f6480;
   --danger: #b83b32;
   --danger-soft: #fdecea;
   --warning: #a86912;
   --warning-soft: #fdf3e2;
   --success: #1c7d51;
   --success-soft: #e7f6ee;
-  --info: #1d6fa5;
-  --info-soft: #e7f2fa;
+  --info: #6d28d9;
+  --info-soft: #ede9fe;
   --radius: 14px;
-  --shadow: 0 12px 30px rgba(15, 76, 129, 0.08);
-  --shadow-sm: 0 3px 10px rgba(15, 76, 129, 0.07);
+  --shadow: 0 12px 30px rgba(76, 29, 149, 0.1);
+  --shadow-sm: 0 3px 10px rgba(76, 29, 149, 0.08);
 }
 
 html,
@@ -193,7 +193,7 @@ p {
 }
 
 .field > span {
-  color: #46586a;
+  color: #51445f;
   font-size: 12px;
   font-weight: 600;
 }
@@ -223,12 +223,12 @@ p {
 .field select:focus,
 .field textarea:focus {
   border-color: var(--brand-600);
-  box-shadow: 0 0 0 3px rgba(17, 104, 168, 0.14);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
 }
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #9aa9b7;
+  color: #9f95ad;
 }
 
 .field small {
@@ -276,8 +276,8 @@ p {
 }
 
 .b-status-aguardando_usuario {
-  background: #f0ecfb;
-  color: #6a4fb3;
+  background: var(--accent-soft);
+  color: #a21caf;
 }
 
 .b-status-resolvido {
@@ -286,13 +286,13 @@ p {
 }
 
 .b-status-fechado {
-  background: #edf1f4;
-  color: #5e6d7a;
+  background: #efeaf3;
+  color: #665a70;
 }
 
 .b-prio-baixa {
-  background: #eef3f7;
-  color: #5d7183;
+  background: #f0ecf6;
+  color: #6b5f7a;
 }
 
 .b-prio-media {
@@ -327,8 +327,8 @@ table {
 
 thead th {
   padding: 12px 14px;
-  background: #f7fafc;
-  color: #708291;
+  background: #faf8fd;
+  color: #786b88;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.7px;
@@ -337,8 +337,8 @@ thead th {
 
 tbody td {
   padding: 14px;
-  border-top: 1px solid #eef3f7;
-  color: #4f6272;
+  border-top: 1px solid #f0ecf6;
+  color: #574b66;
   font-size: 12.5px;
   vertical-align: middle;
 }
@@ -349,7 +349,7 @@ tbody td strong {
 }
 
 tbody tr:hover {
-  background: #fbfdff;
+  background: #fcfaff;
 }
 
 .actions {

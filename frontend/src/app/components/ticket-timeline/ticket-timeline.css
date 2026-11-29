@@ -20,7 +20,7 @@
   bottom: 0;
   left: 16px;
   width: 1px;
-  background: #e5edf4;
+  background: #e9e2f1;
   content: '';
 }
 
@@ -38,8 +38,8 @@
 }
 
 .timeline-avatar.system {
-  background: #eef3f7;
-  color: #627787;
+  background: #f0ecf6;
+  color: #6f6480;
 }
 
 .timeline-avatar.done {
@@ -77,7 +77,7 @@
 
 .timeline-body p {
   margin-top: 4px;
-  color: #536777;
+  color: #5f5270;
   font-size: 12px;
   line-height: 1.55;
   white-space: pre-line;

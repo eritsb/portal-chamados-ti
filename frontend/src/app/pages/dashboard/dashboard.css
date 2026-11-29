@@ -54,7 +54,7 @@
 
 .bar-label {
   overflow: hidden;
-  color: #506273;
+  color: #5f5270;
   font-size: 11.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -64,7 +64,7 @@
   height: 9px;
   overflow: hidden;
   border-radius: 999px;
-  background: #edf2f7;
+  background: #ece6f5;
 }
 
 .bar-fill {
@@ -91,9 +91,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 11px;
-  border: 1px solid #eef3f7;
+  border: 1px solid #f0ecf6;
   border-radius: 9px;
-  background: #fbfdff;
+  background: #fcfaff;
 }
 
 .priority-row strong {
@@ -118,7 +118,7 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(var(--accent) 0 72%, #e8eff5 72% 100%);
+  background: conic-gradient(var(--accent) 0 72%, #ede9fe 72% 100%);
 }
 
 .resolution-ring span {

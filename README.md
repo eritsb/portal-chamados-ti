@@ -886,6 +886,26 @@ O frontend usa **signals** para estado local, **computed** para valores derivado
 - Navegação consistente entre lista, detalhe, edição e criação.
 - Interface em português, com datas, rótulos e categorias localizados.
 
+### 12.7 Identidade visual
+
+O tema utiliza uma paleta de roxo/violeta, definida em `src/styles.css` e aplicada também ao
+Angular Material em `src/material-theme.scss`.
+
+| Token | Cor | Uso principal |
+| --- | --- | --- |
+| `--brand-900` | `#2e1065` | Sidebar, títulos e textos de maior destaque. |
+| `--brand-800` | `#4c1d95` | Estados de hover e ênfase. |
+| `--brand-700` | `#6d28d9` | Botões primários, links e elementos ativos. |
+| `--brand-600` | `#7c3aed` | Foco, ícones e detalhes de interação. |
+| `--brand-100` | `#ede9fe` | Fundos suaves, avatares e badges. |
+| `--brand-50` | `#f5f3ff` | Superfícies destacadas e estados leves. |
+| `--accent` | `#c026d3` | Gradientes, indicadores e destaques complementares. |
+| `--bg` | `#f7f5fb` | Fundo geral da aplicação. |
+
+O Angular Material usa `mat.$violet-palette` como cor primária e `mat.$magenta-palette` como
+terciária. As cores semânticas de sucesso, alerta e erro continuam em verde, âmbar e vermelho
+para preservar a leitura dos status e prioridades.
+
 ---
 
 ## 13. Backend em detalhe

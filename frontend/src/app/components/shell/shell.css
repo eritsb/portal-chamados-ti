@@ -18,8 +18,8 @@
   width: 258px;
   flex-direction: column;
   padding: 22px 16px;
-  background: linear-gradient(180deg, var(--brand-900) 0%, #072138 100%);
-  color: #dceaf5;
+  background: linear-gradient(180deg, var(--brand-900) 0%, #160828 100%);
+  color: #ede9fe;
 }
 
 .brand {
@@ -36,7 +36,7 @@
   height: 40px;
   place-items: center;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--accent), #0a6f9e);
+  background: linear-gradient(135deg, var(--accent), var(--brand-600));
   color: #fff;
   font-weight: 800;
   letter-spacing: 0.5px;
@@ -53,7 +53,7 @@
 }
 
 .brand-text span {
-  color: #91aec6;
+  color: #c4b5fd;
   font-size: 11px;
 }
 
@@ -65,7 +65,7 @@
 
 .nav-label {
   padding: 14px 10px 6px;
-  color: #6f91ad;
+  color: #a78bfa;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -78,7 +78,7 @@
   gap: 11px;
   padding: 10px 12px;
   border-radius: 9px;
-  color: #bdd2e4;
+  color: #ddd6fe;
   font-size: 13px;
   font-weight: 500;
   transition:
@@ -88,7 +88,7 @@
 
 .nav a .material-icons {
   font-size: 20px;
-  color: #7fa1bc;
+  color: #b9a6e6;
 }
 
 .nav a:hover {
@@ -97,13 +97,13 @@
 }
 
 .nav a.active {
-  background: rgba(15, 157, 118, 0.18);
+  background: rgba(192, 38, 211, 0.22);
   color: #fff;
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .nav a.active .material-icons {
-  color: #39c99a;
+  color: #f0abfc;
 }
 
 .sidebar-footer {
@@ -123,7 +123,7 @@
 }
 
 .help-card .material-icons {
-  color: #39c99a;
+  color: #f0abfc;
   font-size: 20px;
 }
 
@@ -136,13 +136,13 @@
 .help-card span {
   display: block;
   margin-top: 3px;
-  color: #9db6cb;
+  color: #c4b5fd;
   font-size: 10.5px;
   line-height: 1.4;
 }
 
 .version {
-  color: #5d7f9b;
+  color: #8b7aa8;
   font-size: 10px;
   text-align: center;
 }
@@ -183,7 +183,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(15, 157, 118, 0.14);
+  box-shadow: 0 0 0 4px rgba(192, 38, 211, 0.18);
 }
 
 .user-area {
@@ -279,7 +279,7 @@
     z-index: 25;
     inset: 0;
     display: block;
-    background: rgba(7, 26, 43, 0.45);
+    background: rgba(20, 8, 35, 0.55);
   }
 }
 
